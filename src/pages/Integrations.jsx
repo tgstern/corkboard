@@ -1,3 +1,4 @@
+import { trackSetupCompleted } from '../setup.js'
 import { PageHeader } from '../shell.jsx'
 import { useStore } from '../store.jsx'
 import { track } from '../track.js'
@@ -9,10 +10,11 @@ const integrations = [
 ]
 
 export default function Integrations() {
-  const { workspace, update } = useStore()
+  const { workspaceKey, workspace, update } = useStore()
   const toggle = (key, connected) => {
     update((ws) => ({ ...ws, integrations: { ...ws.integrations, [key]: connected } }))
     track(connected ? 'Integration Connected' : 'Integration Disconnected', { integration: key })
+    trackSetupCompleted(workspaceKey, workspace, { ...workspace, integrations: { ...workspace.integrations, [key]: connected } })
   }
 
   return (

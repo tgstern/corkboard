@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PageHeader } from '../shell.jsx'
 import { roles, teammates } from '../people.js'
+import { trackSetupCompleted } from '../setup.js'
 import { newId, useStore } from '../store.jsx'
 import { track } from '../track.js'
 
@@ -12,8 +13,10 @@ export default function Members() {
   const invite = (event) => {
     event.preventDefault()
     if (!email.trim()) return
-    update((ws) => ({ ...ws, invites: [...ws.invites, { id: newId('i'), email: email.trim(), role }] }))
+    const added = { id: newId('i'), email: email.trim(), role }
+    update((ws) => ({ ...ws, invites: [...ws.invites, added] }))
     track('Teammate Invited', { role })
+    trackSetupCompleted(workspaceKey, workspace, { ...workspace, invites: [...workspace.invites, added] })
     setEmail('')
   }
 

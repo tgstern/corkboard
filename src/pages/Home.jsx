@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { setupLeft as openSetupItems } from '../setup.js'
 import { PageHeader } from '../shell.jsx'
 import { useStore } from '../store.jsx'
 
@@ -8,11 +9,7 @@ export default function Home() {
   const myTasks = active.flatMap((project) =>
     project.tasks.filter((task) => task.assignee === person.id && task.status === 'open').map((task) => ({ project, task })),
   )
-  const setupLeft = [
-    workspace.invites.length === 0 && 'Invite a teammate',
-    !workspace.integrations.slack && 'Connect Slack',
-    !workspace.security.sso && 'Configure SSO',
-  ].filter(Boolean)
+  const setupLeft = openSetupItems(workspace)
 
   return (
     <>
