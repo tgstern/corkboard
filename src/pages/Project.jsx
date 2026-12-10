@@ -3,8 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PageHeader } from '../shell.jsx'
 import { teammates } from '../people.js'
 import { newId, useProject, useStore } from '../store.jsx'
-import { track } from '../track.js'
-import { draftTasks } from './Assistant.jsx'
+import { track, trackAgent } from '../track.js'
+import { draftTasks, PIP_AGENT_ID } from './Assistant.jsx'
 
 export default function Project() {
   const { projectId } = useParams()
@@ -13,6 +13,7 @@ export default function Project() {
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
   const [suggestions, setSuggestions] = useState(null)
+  const [pipConversationId] = useState(() => crypto.randomUUID())
 
   if (!project) return <p className="muted">That project doesn't exist.</p>
   const people = teammates(workspaceKey)
@@ -39,6 +40,13 @@ export default function Project() {
     track('Task Completed', { projectId })
   }
 
+  const draftWithPip = () => {
+    trackAgent('prompt', { agentId: PIP_AGENT_ID, conversationId: pipConversationId, messageId: crypto.randomUUID(), content: `Draft tasks for ${project.name}`, suggestedPrompt: true, fileUploaded: false })
+    const drafted = draftTasks(project.name)
+    setSuggestions(drafted)
+    trackAgent('agent_response', { agentId: PIP_AGENT_ID, conversationId: pipConversationId, messageId: crypto.randomUUID(), content: drafted.join('\n') })
+  }
+
   const archive = () => {
     updateProject((p) => ({ ...p, status: 'archived' }))
     track('Project Archived', { projectId })
@@ -52,7 +60,7 @@ export default function Project() {
     <>
       <PageHeader title={project.name} subtitle={project.description} crumbs={[{ to: '/projects', label: 'Projects' }]}>
         {role.canEdit && (
-          <button type="button" className="button" id="draft-tasks-with-pip" onClick={() => setSuggestions(draftTasks(project.name))}>
+          <button type="button" className="button" id="draft-tasks-with-pip" onClick={draftWithPip}>
             Draft tasks with Pip
           </button>
         )}
