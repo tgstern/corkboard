@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { personById, roles } from './people.js'
+import { personById, roles, sessionIdentity } from './people.js'
 
 const SESSION_KEY = 'corkboard.session'
 const DATA_KEY = 'corkboard.data'
@@ -79,6 +79,16 @@ export function StoreProvider({ children }) {
   const person = personById(personId)
   const workspaceKey = person?.workspace ?? null
 
+  // Identify the signed-in person in Novus on sign-in, on switch, and when a saved session is restored.
+  useEffect(() => {
+    if (!person) return
+    const identity = sessionIdentity(person)
+    window.pendo.identify({
+      visitor: { ...identity.visitor, title: person.title, accountId: identity.account.id },
+      account: identity.account,
+    })
+  }, [person])
+
   const update = useCallback(
     (change) => {
       if (!workspaceKey) return
@@ -94,7 +104,10 @@ export function StoreProvider({ children }) {
       workspaceKey,
       workspace: workspaceKey ? data[workspaceKey] : null,
       signIn: setPersonId,
-      signOut: () => setPersonId(null),
+      signOut: () => {
+        setPersonId(null)
+        window.pendo?.clearSession?.()
+      },
       update,
       resetDemo: () => setData(seed),
     }),

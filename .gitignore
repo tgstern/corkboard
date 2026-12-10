@@ -5,3 +5,5 @@ dist/
 .env.*
 npm-debug.log*
 .DS_Store
+.pendo-build/
+src/pendo-build.js
