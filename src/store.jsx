@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { personById, roles } from './people.js'
+import { personById, roles, sessionIdentity } from './people.js'
 
 const SESSION_KEY = 'corkboard.session'
 const DATA_KEY = 'corkboard.data'
@@ -67,11 +67,22 @@ function load(key, fallback) {
   }
 }
 
+function identifyPerson(person) {
+  if (!person) return
+  const { visitor, account } = sessionIdentity(person)
+  window.pendo?.identify({ visitor: { ...visitor, title: person.title, accountId: account.id }, account })
+}
+
 const StoreContext = createContext(null)
 
 export function StoreProvider({ children }) {
   const [personId, setPersonId] = useState(() => load(SESSION_KEY, null))
   const [data, setData] = useState(() => load(DATA_KEY, seed))
+
+  // Identify a session restored from localStorage once on load. signIn identifies new sign-ins.
+  useEffect(() => {
+    identifyPerson(personById(personId))
+  }, [])
 
   useEffect(() => localStorage.setItem(SESSION_KEY, JSON.stringify(personId)), [personId])
   useEffect(() => localStorage.setItem(DATA_KEY, JSON.stringify(data)), [data])
@@ -93,8 +104,14 @@ export function StoreProvider({ children }) {
       role: person ? roles[person.role] : null,
       workspaceKey,
       workspace: workspaceKey ? data[workspaceKey] : null,
-      signIn: setPersonId,
-      signOut: () => setPersonId(null),
+      signIn: (id) => {
+        identifyPerson(personById(id))
+        setPersonId(id)
+      },
+      signOut: () => {
+        window.pendo?.clearSession?.()
+        setPersonId(null)
+      },
       update,
       resetDemo: () => setData(seed),
     }),
