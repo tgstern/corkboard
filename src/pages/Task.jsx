@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { PageHeader } from '../shell.jsx'
 import { personById, teammates } from '../people.js'
 import { useProject, useStore } from '../store.jsx'
+import { trackProjectTasksCompleted } from '../milestones.js'
 import { track } from '../track.js'
 
 export default function Task() {
@@ -42,6 +43,7 @@ export default function Task() {
             onClick={() => {
               change({ status: 'done' })
               track('Task Completed', { projectId })
+              trackProjectTasksCompleted(project, taskId, 'task_page')
             }}
           >
             Mark complete
