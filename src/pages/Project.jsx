@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PageHeader } from '../shell.jsx'
 import { teammates } from '../people.js'
 import { newId, useProject, useStore } from '../store.jsx'
+import { trackProjectTasksCompleted } from '../milestones.js'
 import { track } from '../track.js'
 import { draftTasks } from './Assistant.jsx'
 
@@ -37,6 +38,7 @@ export default function Project() {
   const complete = (taskId) => {
     updateProject((p) => ({ ...p, tasks: p.tasks.map((t) => (t.id === taskId ? { ...t, status: 'done' } : t)) }))
     track('Task Completed', { projectId })
+    trackProjectTasksCompleted(project, taskId, 'board')
   }
 
   const archive = () => {

@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { PageHeader } from '../shell.jsx'
 import { useStore } from '../store.jsx'
+import { trackSetupCompleted } from '../milestones.js'
 import { track } from '../track.js'
 
 export default function Security() {
-  const { workspace, update } = useStore()
+  const { workspaceKey, workspace, update } = useStore()
   const [domain, setDomain] = useState('')
   const set = (fields, event) => {
     update((ws) => ({ ...ws, security: { ...ws.security, ...fields } }))
     track(event)
+    trackSetupCompleted(workspaceKey, workspace, { ...workspace, security: { ...workspace.security, ...fields } })
   }
 
   return (
