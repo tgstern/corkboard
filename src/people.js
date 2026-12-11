@@ -76,7 +76,14 @@ export function sessionIdentity(person) {
   if (!person) return { visitor: { id: '' }, account: { id: '' } }
   const workspace = workspaces[person.workspace]
   return {
-    visitor: { id: person.id, email: person.email, full_name: person.name, role: person.role },
+    visitor: {
+      id: person.id,
+      email: person.email,
+      full_name: person.name,
+      role: person.role,
+      title: person.title,
+      workspace: person.workspace,
+    },
     account: { id: workspace.id, name: workspace.name, plan: workspace.plan },
   }
 }

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import { personById, roles } from './people.js'
+import { personById, roles, sessionIdentity } from './people.js'
 
 const SESSION_KEY = 'corkboard.session'
 const DATA_KEY = 'corkboard.data'
@@ -79,6 +79,11 @@ export function StoreProvider({ children }) {
   const person = personById(personId)
   const workspaceKey = person?.workspace ?? null
 
+  // Identify the signed-in person in Pendo on sign-in and when a saved session is restored.
+  useEffect(() => {
+    if (person) window.pendo?.identify(sessionIdentity(person))
+  }, [person])
+
   const update = useCallback(
     (change) => {
       if (!workspaceKey) return
@@ -94,7 +99,10 @@ export function StoreProvider({ children }) {
       workspaceKey,
       workspace: workspaceKey ? data[workspaceKey] : null,
       signIn: setPersonId,
-      signOut: () => setPersonId(null),
+      signOut: () => {
+        window.pendo?.clearSession?.()
+        setPersonId(null)
+      },
       update,
       resetDemo: () => setData(seed),
     }),
